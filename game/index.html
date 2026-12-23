@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BotArena — Sealed-Bid Duel Arena</title>
+<link rel="stylesheet" href="./src/styles.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">BotArena</div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="arena">Arena</button>
+    <button class="tab" data-tab="replay">Replay</button>
+    <button class="tab" data-tab="leaderboard">Leaderboard</button>
+    <button class="tab" data-tab="compare">Compare</button>
+    <button class="tab" data-tab="developer">Developer</button>
+  </nav>
+</header>
+<main>
+  <!-- Arena -->
+  <section id="screen-arena" class="screen active">
+    <div class="inputs">
+      <select id="arena-botA"></select>
+      <span>vs</span>
+      <select id="arena-botB"></select>
+      <input id="arena-seedInput" type="number" placeholder="seed">
+      <button class="btn primary" id="arena-startBtn">Start duel</button>
+      <button class="btn" id="arena-playBtn">Play</button>
+      <button class="btn" id="arena-stepFwd">Step fwd</button>
+      <button class="btn" id="arena-stepBack">Step back</button>
+      <button class="btn" id="arena-restart">Restart</button>
+    </div>
+    <div class="arena">
+      <div class="panel botpanel">
+        <div class="botname seatA" id="arena-nameA">Bot A</div>
+        <div class="score seatA" id="arena-scoreA">0</div>
+        <div id="arena-strategyA" style="font-size:13px;color:var(--muted);">strategy</div>
+        <div class="capbar"><div class="capfill A" id="arena-capA" style="width:100%"></div></div>
+        <div id="arena-capTextA">24/24</div>
+        <div>Orders won (this leg): <b id="arena-wonA">0</b></div>
+        <div class="seedbox" id="arena-seed">Seed: </div>
+      </div>
+      <div class="center">
+        <div class="hashbox" id="arena-hash" style="font-size:40px;">—</div>
+        <div class="ordercard">
+          <div id="arena-leg">Leg 1 · Order 1/30</div>
+          <div class="size" id="arena-orderSize">0</div>
+          <div class="ceil" id="arena-ceiling">ceiling 0</div>
+          <div class="cost" id="arena-cost">Cost: 0</div>
+          <div class="cost">Tie-break: Seat A priority</div>
+          <div class="bids">
+            <div>Seat A bid: <span class="bid seatA" id="arena-bidA">—</span></div>
+            <div>Seat B bid: <span class="bid seatB" id="arena-bidB">—</span></div>
+          </div>
+          <div class="winnerbanner none" id="arena-winner">Not played yet</div>
+        </div>
+        <div>Leg 1 strip:</div>
+        <div class="strip" id="arena-strip1"></div>
+        <div>Leg 2 strip:</div>
+        <div class="strip" id="arena-strip2"></div>
+        <div style="display:flex;justify-content:space-around;margin-top:6px;">
+          <div>Score A: <b id="arena-totalA">0</b></div>
+          <div>Score B: <b id="arena-totalB">0</b></div>
+          <div id="arena-finalWinner">—</div>
+        </div>
+      </div>
+      <div class="panel botpanel">
+        <div class="botname seatB" id="arena-nameB">Bot B</div>
+        <div class="score seatB" id="arena-scoreB">0</div>
+        <div id="arena-strategyB" style="font-size:13px;color:var(--muted);">strategy</div>
+        <div class="capbar"><div class="capfill B" id="arena-capB" style="width:100%"></div></div>
+        <div id="arena-capTextB">24/24</div>
+        <div>Orders won (this leg): <b id="arena-wonB">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Replay -->
+  <section id="screen-replay" class="screen">
+    <div class="inputs">
+      <select id="replay-botA"></select>
+      <span>vs</span>
+      <select id="replay-botB"></select>
+      <input id="replay-seedInput" type="number" placeholder="seed">
+      <button class="btn primary" id="replay-openBtn">Open replay</button>
+      <button class="btn" id="replay-prev">Prev</button>
+      <button class="btn" id="replay-next">Next</button>
+      <span id="replay-pos">1 / 60</span>
+    </div>
+    <input class="slider" id="replay-slider" type="range" min="0" max="59" value="0">
+    <div class="replay">
+      <div class="panel">
+        <div class="hashbox bigtype" style="font-size:40px;" id="replay-seed">—</div>
+        <div class="hashbox" style="font-size:48px;" id="replay-hash">—</div>
+        <div class="ordercard" style="margin-top:10px;">
+          <div id="replay-leg">Leg 1 · Order 1</div>
+          <div class="size" id="replay-orderSize">0</div>
+          <div class="ceil" id="replay-ceiling">ceiling 0</div>
+          <div class="cost" id="replay-cost">Cost: 0</div>
+          <div class="cost">Tie-break: Seat A priority</div>
+          <div class="bids">
+            <div>Seat A bid: <span class="bid seatA" id="replay-bidA">—</span> (<span id="replay-validA">valid</span>)</div>
+            <div>Seat B bid: <span class="bid seatB" id="replay-bidB">—</span> (<span id="replay-validB">valid</span>)</div>
+          </div>
+          <div class="winnerbanner none" id="replay-winner">—</div>
+          <div style="margin-top:8px;">Capacity after: A <b id="replay-capA">0</b> · B <b id="replay-capB">0</b></div>
+          <div>Score after: A <b id="replay-scoreA">0</b> · B <b id="replay-scoreB">0</b></div>
+        </div>
+      </div>
+      <div class="whypnl">
+        <h3>Why this order</h3>
+        <div id="replay-why"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaderboard -->
+  <section id="screen-leaderboard" class="screen">
+    <div class="inputs">
+      <button class="btn primary" id="lb-run">Run round-robin</button>
+    </div>
+    <div class="seedset" id="lb-seeds">Seeds: </div>
+    <div class="seedset">Round-robin: every pair, both seat orders, 5 seeds · 3 pts win / 1 draw / 0 loss</div>
+    <div class="seedset">How to read: W wins, D draws, L losses, Points = 3W+D, Avg score = mean score per duel.</div>
+    <table class="table" style="font-size:20px;">
+      <thead><tr><th>Rank</th><th>Bot</th><th>Strategy</th><th>W</th><th>D</th><th>L</th><th>Points</th><th>Avg score</th><th>League bar</th></tr></thead>
+      <tbody id="lb-body"></tbody>
+    </table>
+  </section>
+
+  <!-- Compare -->
+  <section id="screen-compare" class="screen">
+    <div class="inputs">
+      <select id="cmp-x"></select>
+      <span>vs</span>
+      <select id="cmp-y"></select>
+      <button class="btn primary" id="cmp-run">Run comparison</button>
+    </div>
+    <div id="cmp-total" style="font-size:32px;font-weight:900;text-align:center;margin:10px 0;">—</div>
+    <table class="table">
+      <thead><tr><th>Opponent</th><th>X score</th><th>Y score</th><th>Diff (Y-X)</th></tr></thead>
+      <tbody id="cmp-body"></tbody>
+    </table>
+    <div class="whypnl">
+      <h3>Changed orders</h3>
+      <div class="changed" id="cmp-changed"></div>
+    </div>
+  </section>
+
+  <!-- Developer -->
+  <section id="screen-developer" class="screen">
+    <div class="dev">
+      <h2>Duel rules</h2>
+      <div class="codeblock">- 30 orders per duel, 1-5 capacity, ceiling 8-28 points.
+- Each bot starts with 24 capacity.
+- Bid valid only if strictly above cost (3 per unit), at most ceiling, enough capacity.
+- Lowest valid bid wins; tie -> Seat A priority.
+- Winner earns bid - 3*size and spends capacity.
+- No valid bid -> nobody.
+- Two legs with seats swapped; capacity resets; higher total wins; draw on tie.
+Tie-break: Seat A priority.</div>
+      <h2>Bot interface</h2>
+      <div class="codeblock" id="dev-doc"></div>
+      <h3>Example bot</h3>
+      <div class="codeblock" id="dev-example"></div>
+      <h3>Export duel log</h3>
+      <div class="inputs">
+        <button class="btn" id="dev-export">Download JSON</button>
+        <button class="btn" id="dev-copy">Copy JSON</button>
+      </div>
+      <h3>Import duel log</h3>
+      <textarea id="dev-importText" placeholder="Paste duel log JSON here"></textarea>
+      <div class="inputs">
+        <input type="file" id="dev-importFile">
+        <button class="btn primary" id="dev-importBtn">Import & open in Replay</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<script type="module" src="./src/app-screens.js"></script>
+</body>
+</html>
